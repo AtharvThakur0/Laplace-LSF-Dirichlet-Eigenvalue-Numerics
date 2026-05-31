@@ -3,7 +3,7 @@
   <head>
   </head>
   <body>
-      <h1> An Improved Finite Element Based Approach Process for Computing Minimizers to the Dirichlet Eigenvalues </h1>
+      <h1> A New Level Set Technique for Improved Dirichlet Eigenvalue Minimizers </h1>
       <h2> Overview </h2>
       <p>  
       The programs provided in this work are designed to produce computational minimzers for the Dirichlet eigenvalue problem under a volume constraint (|Ω|=1).
@@ -78,6 +78,10 @@
       <p>
         This class is the runtime for the evolution process. Input parameters determine whether the runtime is for 
         manual iteration and closely observing results, or for batch processing of candidates.
+      </p>
+      <h4> Remaining Files </h4>
+      <p>
+        The remaining files are either helper functions that are not directly associated with a specific algorithm or vestigial files from early experimentation. The latter remain in the repository for educational and archival purposes. 
       </p>
   </body>
 </html>
