@@ -16,15 +16,12 @@ displayMeshPer = Inf;
 maxIterations = 150;
 % parallelTasks = 10;
 useInitMatrix = 1;
-oscillationFrequencyRange = [.75,1.156,1.85];
-pRange = [1];
+oscillationFrequencyRange = 1:3;
+pRange = [1:2];
 
 % pRange = [1:60,80:20:1000,1050:50:3000,3100:100:10000];
-% low error kRange
-kRange = [44,47,49,50];
-% 14 needs major improvement
 
-% refineRange(kRange);
+kRange = [3:20];
 
 
 parfor i=1:(numel(kRange))
@@ -51,9 +48,8 @@ parfor i=1:(numel(kRange))
             continue
         end
         %}
-        k = kRange(i);
-        Cantidate.refine(k,[],Inf,10,.5,0,.0025,[],[],2000);
-        continue;
+        
+        
         % k = eigenvalueRange(randperm(numel(eigenvalueRange),1));
         w = oscillationFrequencyRange(randperm(numel(oscillationFrequencyRange),1));
         r0 = rand() * (sqrt(1/pi)-1/2) + 1/2;
@@ -96,11 +92,9 @@ parfor i=1:(numel(kRange))
          %}
     end
 end
-%}
+
 for i=1:numel(kRange)
     k = kRange(i);
-    Cantidate.condense(i);
-    continue
     parfor j = 1:numel(pRange)
         p = pRange(j);
         % Cantidate.disjointOptimizePNorm(k,p);
@@ -117,16 +111,16 @@ function refineRange(kRange)
         % meshSizes = [.01,.008,.0075,.006,.005,.006,.0075,.008,.009];
         % alphaMults = [.25,.2,.2,.15,.1,.1,.1,.1,.1];
         % iterCount = zeros(1,numel(meshSizes)) + 10;
-        meshSizes = [.0018,.002,.0025,.006];
-        alphaMults = [.5,.5,.4,.35];
-        iterCount = [10,5,5,2];
+        meshSizes = [.0025,.004,.005];
+        alphaMults = [.25,.25,.25];
+        iterCount = [10,5,5];
         k = kRange(j);
         coriginal = Cantidate.load(k);
         for i=1:numel(meshSizes)
             disp(append("On k=",num2str(k),", hmax=",num2str(meshSizes(i))));
             c =Cantidate.load(k);
             iters = iterCount(i);
-            attempt(@() Cantidate.refine(k,[],Inf,iters,alphaMults(i),false,meshSizes(i)+.002*(k ~= 9 && k~=13),[],[],2.5*10^3));
+            attempt(@() Cantidate.refine(k,[],Inf,iters,alphaMults(i),false,meshSizes(i),[],[],2*10^3));
             c2 = Cantidate.load(k);
             disp("Eigenvalue delta");
             disp(c2.Eigenvalues(1:k) - c.Eigenvalues(1:k));
