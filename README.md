@@ -6,13 +6,8 @@
       <h1> A New Level Set Technique for Improved Dirichlet Eigenvalue Minimizers </h1>
       <h2> Overview </h2>
       <p>  
-      The programs provided in this work are designed to produce computational minimzers for the Dirichlet eigenvalue problem under a volume constraint (|Ω|=1).
-      To store information on regions, the evolution algorithm utilizes a dynamic level set approach.
-      This provides an advantage over static approaches that require separate rootfinding at each step 
-      while still retaining the key benefit of a level set based approach: flexibility in the face of changes in topology.
-      The evolution process also implements a unique objective function and corresponding gradient flow that provides resilience 
-      in the face of non-simple eigenvalues of arbitrary multiplicity. Finally, an auxillary algorithm was devised to find the optimal
-      disjoint union of minimizers to serve as a new minimzer for eigenvalues of greater index.
+      The programs provided in this work are designed to produce computational minimzers for the Dirichlet eigenvalue problem under a volume constraint (|Ω|=1). 
+      To store information on regions, the evolution algorithm utilizes a custom level set prcoedure with a level set function mroe natural to the geometry of the problem. Optimization is then performed using a regularized objectve function that provides resilience in the face of non-simple eigenvalues. Auxillary algorithms are also implemented to find optimal disjoint unions of minimizers.t To reproduce the results in part or full, consult the instructions at the bottom of this page.
       </p>
       <h2> User Guide </h2>
       <h4> Candidate</h4>
@@ -51,10 +46,16 @@
           </tr>
           <tr>
             <td>refine</td>
-            <td>Starts the evolution process for the kth eigenvalue using its current primary minmizer as initial geometry.</td>
+            <td>Starts the evolution process for the kth eigenvalue (with optionally a specific p-parameterization) using its current primary minmizer as initial geometry.</td>
           </tr>
           <tr>
             <td>startFrom</td>
+            <td>
+              Starts the evolution process for the kth eigenvalue (with optionally a specific p-parameterization) using another minimizer as its initial geometry. 
+            </td>
+          </tr>
+          <tr>
+            <td>startFromImg</td>
             <td>
               Starts the evolution process for the kth eigenvalue using an input image as initial geometry. 
               This image must grayscaled and use black (0) as the interior of the region.
@@ -83,6 +84,28 @@
       <p>
         The remaining files are either helper functions that are not directly associated with a specific algorithm or vestigial files from early experimentation. The latter remain in the repository for educational and archival purposes. 
       </p>
+        <h2>Steps to Reproduce Results</h2>
+    <p>
+      <h3> Short Demo </h3>
+      For a quick visualization of an evolution process, set Hmax=.06 in defaultGenMesh() in LaplaceLSFEvolution.m. Then, run Cantidate.startFrom(2,Cantidate.load(1),[],10,150). This command will visualize, 10 iterations at a time, how a disk (known minimizer of eigenvalue k=1) deforms into a union of identical disks (known minimizer of eigenvalue k=2). Changing the arguments will let you view any other evolution process as well. Any time an evolution process ends, it stores its computed region. The best of these will be selected as the primary minimizer after one runs the Cantidate.condense() function with the appropriate arguments. The Cantidate.view() function can then be called to plot these regions.
+      <h3> Full Replication </h3>
+      For larger workloads, the "LSFEvolutionDriver.m" script is the typical entry point to find minimizers. It features fragments of scripts used to produce many minimizers in parallel, of course without visualization. In order to compute minimizers to the original objective function using that script, i.e. the volume constrained kth Dirichlet eigenvalue, set
+      <ul>
+        <li>kRange to the list of desired inidices, e.g. kRange = 3:30. Note that since k=1:2 are known analytically, their minimizers are already stored.</li>
+        <li>pRange to the number of attempts to try with a random perturbation of a disk</li>
+      </ul>
+      Then, run the script. Once initial minimziers have been computed, they can be refined using 
+    <ul>
+      <li>the refineRange() function for preset parameters and status updates</li>
+      <li>the Cantidate.refine() function for direct control over parameters</li>
+    </ul>
+    For minimizers to the p-parameterized objective function itself, 
+    <ul>
+      <li>use (k,[],p) as arguments instead of just (k) to the LaplaceLSFEvolution constructor in the main loop  </li>
+      <li>set pRange to the desired p values, e.g. pRange = [1:60,80:20:1000,1050:50:3000,3100:100:10000] </li>
+    </ul>
+    Then, run the script. Refinement can proceede similarly to before, but p must be provided as an additional argument where necessary
+    </p>
   </body>
 </html>
 
