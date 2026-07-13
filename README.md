@@ -7,13 +7,13 @@
       <h2> Overview </h2>
       <p>  
       The programs provided in this work are designed to produce computational minimzers for the Dirichlet eigenvalue problem under a volume constraint (|Ω|=1). 
-      To store information on regions, the evolution algorithm utilizes a custom level set prcoedure with a level set function mroe natural to the geometry of the problem. Optimization is then performed using a regularized objectve function that provides resilience in the face of non-simple eigenvalues. Auxillary algorithms are also implemented to find optimal disjoint unions of minimizers.t To reproduce the results in part or full, consult the instructions at the bottom of this page.
+      To store information on regions, the evolution algorithm utilizes a custom level set prcoedure with a level set function mroe natural to the geometry of the problem. Optimization is then performed using a regularized objectve function that provides resilience in the face of non-simple eigenvalues. Auxillary algorithms are also implemented to find optimal disjoint unions of minimizers. To reproduce the results in part or in full, consult the instructions at the bottom of this page.
       </p>
       <h2> User Guide </h2>
       <h4> Candidate</h4>
       <p>
-        This is the most important class from the perspective of the end-user, and contains several convenient functions 
-        that simplify the inquiry process. The following is a summary of the main functions intended for direct use by an end-user.
+        This is the most important class from the perspective of an end-user interested in analyzing the results. It contains several convenient functions 
+        that simplify the inquiry process. The following is a summary of the main functions intended for direct use.
         More detailed information and source code are available in the file itself.  
         <table>
           <tr>
@@ -62,6 +62,24 @@
               This function allows users to draw their own regions and thereby easily test hypotheses.
             </td>
           </tr>
+          <tr>
+            <td>plotZeroSet</td>
+            <td>
+              Plots the zero sets of the eigenfunctions for the primary cantidate minimizer of a (k,p) pair. 
+            </td>
+          </tr>
+          <tr>
+            <td>plotCoeffecients</td>
+            <td>
+              Creates plots showing how the eigenfunction weights in the derivative of the p-parmaterized function behave across minimizers for a given range of p for all selections of k. Note that these minimizers must be computed first using the steps detailed below. 
+            </td>
+          </tr>
+          <tr>
+            <td>etc.</td>
+            <td>
+              There are more functions in this class that enable further algorithms and tests, but they are not expected to be of importance to the end-user. 
+            </td>
+          </tr>
         </table>
       </p>
       <h4>LSFEvolutionDriver</h4>
@@ -86,25 +104,35 @@
       </p>
         <h2>Steps to Reproduce Results</h2>
     <p>
+      To start, download and unzip the repository.
       <h3> Short Demo </h3>
-      For a quick visualization of an evolution process, set Hmax=.06 in defaultGenMesh() in LaplaceLSFEvolution.m. Then, run Cantidate.startFrom(2,Cantidate.load(1),[],10,150). This command will visualize, 10 iterations at a time, how a disk (known minimizer of eigenvalue k=1) deforms into a union of identical disks (known minimizer of eigenvalue k=2). Changing the arguments will let you view any other evolution process as well. Any time an evolution process ends, it stores its computed region. The best of these will be selected as the primary minimizer after one runs the Cantidate.condense() function with the appropriate arguments. The Cantidate.view() function can then be called to plot these regions.
+      For a quick visualization of an evolution process, set Hmax=.06 in defaultGenMesh() in LaplaceLSFEvolution.m. This will make each iteration run quickly enough to watch in real-time. Then, to start the evolution, run Cantidate.startFrom(2,Cantidate.load(1),[],10,150). This command will visualize, 10 iterations at a time, how a disk (which is the known minimizer of eigenvalue k=1) deforms into a union of identical disks (the known minimizer of eigenvalue k=2). Changing the arguments will let you view any other evolution process as well. Each arugment is defined within the code.
+      <br> 
+      <br>
+      Any time an evolution process ends, the computed region is stored based on what the target objective function was (dependent on (k,p)). Running the Cantidate.condense() function on a (k,p) pair will sort through these saved regions and select the optimal one as the "primary" object. This is the region that will be used by default if one then runs Cantidate.view(), Cantidate.load(), etc on a (k,p) pair.
       <h3> Full Replication </h3>
-      For larger workloads, the "LSFEvolutionDriver.m" script is the typical entry point to find minimizers. It features fragments of scripts used to produce many minimizers in parallel, of course without visualization. In order to compute minimizers to the original objective function using that script, i.e. the volume constrained kth Dirichlet eigenvalue, set
+      If one wishes to compute many minimizers at once, the "LSFEvolutionDriver.m" script is the typical entry point. It features fragments of scripts used to minimizers in parallel, of course without visualization. In order to compute minimizers to the volume constrained Dirichlet eigenvalues using this script, set
       <ul>
         <li>kRange to the list of desired inidices, e.g. kRange = 3:30. Note that since k=1:2 are known analytically, their minimizers are already stored.</li>
         <li>pRange to the number of attempts to try with a random perturbation of a disk</li>
       </ul>
-      Then, run the script. Once initial minimziers have been computed, they can be refined using 
+      Then, run the script. If the program seems to be taking too much time to run, increase the Hmax value within the defaultGenMesh() function in LaplaceLSFEvolution.m. Once the script finishes, initial approxomations to the minimizers will have been saved. These can be further refined by using either 
     <ul>
       <li>the refineRange() function for preset parameters and status updates</li>
       <li>the Cantidate.refine() function for direct control over parameters</li>
     </ul>
-    For minimizers to the p-parameterized objective function itself, 
+    Be warned that using refineRange() with the inbuilt values is effective, but may take several hours to complete. The results for this paper were computed on a laptop with a Ryzen 7 5800H CPU and 16GB of RAM. Increasing the mesh sizes listed in the function will reduce this time, but may not produce the same quality of results.
+    <br>
+    <br>
+    For computing minimizers to the p-parameterized objective function, the process is similar. Still within the "LSFEvolutionDriver.m" script,
     <ul>
       <li>use (k,[],p) as arguments instead of just (k) to the LaplaceLSFEvolution constructor in the main loop  </li>
       <li>set pRange to the desired p values, e.g. pRange = [1:60,80:20:1000,1050:50:3000,3100:100:10000] </li>
     </ul>
-    Then, run the script. Refinement can proceede similarly to before, but p must be provided as an additional argument where necessary
+    Then, run the script. Refinement can procede similarly to before, but p must be provided as an additional argument where applicable.
+    <br>
+    <br>
+    Guiding comments have been placed in the scripts to make this process more clear.
     </p>
   </body>
 </html>
